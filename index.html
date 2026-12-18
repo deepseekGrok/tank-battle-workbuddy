@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>坦克大战 · TANK BATTLE</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <h1>坦克大战 <span>TANK BATTLE</span></h1>
+      <div class="stat">
+        <span>关卡 <b id="hud-level">1</b></span>
+        <span>得分 <b id="hud-score">0</b></span>
+        <span>生命 <b id="hud-lives">3</b></span>
+        <span>敌军 <b id="hud-enemies">20</b></span>
+      </div>
+    </header>
+
+    <div class="stage">
+      <canvas id="game" width="520" height="520" aria-label="坦克大战游戏画面"></canvas>
+      <div id="overlay" class="overlay">
+        <div class="panel">
+          <h2 id="ov-title">坦克大战</h2>
+          <p id="ov-desc">保护基地，消灭所有敌方坦克。</p>
+          <button id="ov-btn" type="button">开始游戏</button>
+          <p class="hint">移动：方向键 / WASD　开火：空格 / J　暂停：P</p>
+        </div>
+      </div>
+    </div>
+
+    <footer class="legend">
+      <span><i class="sw brick"></i>砖墙（可摧毁）</span>
+      <span><i class="sw steel"></i>钢墙（不可摧毁）</span>
+      <span><i class="sw water"></i>水域（不可通行）</span>
+      <span><i class="sw grass"></i>草丛（可隐蔽）</span>
+      <span><i class="sw base"></i>基地（务必守护）</span>
+    </footer>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
