@@ -179,7 +179,7 @@
     shieldTimer = 0; freezeTimer = 0; starLevel = 0;
     spawnedEnemies = 0;
     totalEnemies = 20 + levelIndex * 5;
-    spawnTimer = 60;
+    spawnTimer = 90;
     createPlayer();
     state = 'playing';
     hideOverlay();
@@ -189,8 +189,8 @@
   function createPlayer() {
     const p = center(6, 12);
     player = {
-      x: p.x, y: p.y, dir: 0, speed: 2.3, hp: 1, enemy: false,
-      cooldown: 0, invincible: 90, alive: true, powerMark: false, kind: 'normal'
+      x: p.x, y: p.y, dir: 0, speed: 1.5, hp: 1, enemy: false,
+      cooldown: 0, invincible: 120, alive: true, powerMark: false, kind: 'normal'
     };
     tanks.push(player);
   }
@@ -203,12 +203,12 @@
     const c = choices[Math.floor(Math.random() * choices.length)];
     const p = center(c, 0);
     const roll = Math.random();
-    let kind = 'normal', speed = 1.3, hp = 1, color = '#8c9aa6';
-    if (roll > 0.82) { kind = 'armored'; speed = 0.9; hp = 3; color = '#b9c4cc'; }
-    else if (roll > 0.6) { kind = 'fast'; speed = 2.0; hp = 1; color = '#d8b24a'; }
+    let kind = 'normal', speed = 0.85, hp = 1, color = '#8c9aa6';
+    if (roll > 0.82) { kind = 'armored'; speed = 0.65; hp = 3; color = '#b9c4cc'; }
+    else if (roll > 0.6) { kind = 'fast'; speed = 1.25; hp = 1; color = '#d8b24a'; }
     const tank = {
       x: p.x, y: p.y, dir: 2, speed, hp, enemy: true, color, kind,
-      cooldown: 30 + Math.random() * 60, think: 0, alive: true,
+      cooldown: 60 + Math.random() * 90, think: 0, alive: true,
       powerMark: Math.random() < 0.18, invincible: 0
     };
     tanks.push(tank);
@@ -220,17 +220,18 @@
   function fire(t) {
     if (t.cooldown > 0) return;
     const power = !t.enemy && starLevel > 0;
-    const speed = t.enemy ? 5 : (power ? 9 : 7);
+    const speed = t.enemy ? 3 : (power ? 6 : 4.5);
     bullets.push({
       x: t.x + DX[t.dir] * 22, y: t.y + DY[t.dir] * 22,
-      dir: t.dir, speed, enemy: t.enemy, power, life: 120
+      dir: t.dir, speed, enemy: t.enemy, power, life: 200,
+      pierce: t.enemy ? 0 : 2
     });
-    t.cooldown = t.enemy ? 70 + Math.random() * 50 : (power ? 16 : 22);
+    t.cooldown = t.enemy ? 120 + Math.random() * 80 : (power ? 24 : 32);
     sfx('shoot');
   }
 
   function boom(x, y, big) {
-    explosions.push({ x, y, t: 0, max: big ? 24 : 14, big });
+    explosions.push({ x, y, t: 0, max: big ? 32 : 20, big });
     sfx('boom');
   }
 
@@ -244,7 +245,7 @@
     if (spawnedEnemies < totalEnemies && --spawnTimer <= 0) {
       const aliveEnemies = tanks.filter(t => t.enemy && t.alive).length;
       if (aliveEnemies < 4) makeEnemy();
-      spawnTimer = Math.max(45, 130 - levelIndex * 15);
+      spawnTimer = Math.max(80, 200 - levelIndex * 20);
     }
 
     // 玩家输入
@@ -268,7 +269,7 @@
       if (t.cooldown > 0) t.cooldown--;
       if (freezeTimer > 0) return;
       if (--t.think <= 0) {
-        t.think = 20 + Math.random() * 45;
+        t.think = 30 + Math.random() * 60;
         if (Math.random() < 0.25) {
           t.dir = Math.floor(Math.random() * 4);
         } else if (Math.random() < 0.25 && player.alive) {
@@ -277,7 +278,7 @@
         }
       }
       if (!moveTank(t, t.dir)) t.dir = Math.floor(Math.random() * 4);
-      if (Math.random() < 0.012) fire(t);
+      if (Math.random() < 0.006) fire(t);
     });
 
     // 子弹
@@ -292,7 +293,10 @@
         const v = grid[cell.r]?.[cell.c];
         if (v === BRICK || v === CRACKED) {
           grid[cell.r][cell.c] = v === BRICK ? CRACKED : EMPTY;
-          boom(b.x, b.y, false); b.life = 0; break;
+          boom(b.x, b.y, false);
+          // 玩家子弹可穿透砖墙，钢墙仍会挡下它
+          if (b.pierce > 0) b.pierce--;
+          else { b.life = 0; break; }
         }
         if (v === STEEL) { boom(b.x, b.y, false); b.life = 0; break; }
         if (v === BASE) {
